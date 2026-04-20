@@ -100,7 +100,7 @@ export default function Hero() {
       />
 
       {/* Content */}
-      <div className="relative z-10 text-center px-6 max-w-5xl mx-auto">
+      <div className="relative z-10 text-center px-4 w-full">
         {/* Greeting */}
         <motion.p
           className="text-sm tracking-[0.4em] uppercase mb-6"
@@ -113,7 +113,7 @@ export default function Hero() {
         </motion.p>
 
         {/* Name */}
-        <h1 className="text-[clamp(2.2rem,10vw,9rem)] font-bold tracking-tight mb-4 leading-none whitespace-nowrap">
+        <h1 className="text-[clamp(1.6rem,5.5vw,7rem)] font-bold tracking-tight mb-4 leading-none whitespace-nowrap text-center">
           {nameChars.map((char, i) => (
             <motion.span
               key={i}
