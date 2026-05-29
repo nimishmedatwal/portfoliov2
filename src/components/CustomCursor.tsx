@@ -16,20 +16,39 @@ export default function CustomCursor() {
 
     const onMove = (e: MouseEvent) => {
       pos.current = { x: e.clientX, y: e.clientY };
-      dot.style.left = `${e.clientX}px`;
-      dot.style.top = `${e.clientY}px`;
+      if (dot) dot.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+      // hint GPU compositing for smoother motion
+      if (dot) dot.style.willChange = 'transform';
+      if (ring) ring.style.willChange = 'transform';
     };
 
+    // Enhanced spring physics: reduced damping (0.2) for snappier response
     const animateRing = () => {
-      ringPos.current.x += (pos.current.x - ringPos.current.x) * 0.28;
-      ringPos.current.y += (pos.current.y - ringPos.current.y) * 0.28;
+      ringPos.current.x += (pos.current.x - ringPos.current.x) * 0.2;
+      ringPos.current.y += (pos.current.y - ringPos.current.y) * 0.2;
       if (ring) {
-        ring.style.left = `${ringPos.current.x}px`;
-        ring.style.top = `${ringPos.current.y}px`;
+        ring.style.transform = `translate3d(${ringPos.current.x}px, ${ringPos.current.y}px, 0)`;
       }
       rafRef.current = requestAnimationFrame(animateRing);
     };
     rafRef.current = requestAnimationFrame(animateRing);
+
+    // Pause ring animation during page scroll to reduce RAF work
+    let scrollTimeout: number | null = null;
+    const onScrollPause = () => {
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
+      if (scrollTimeout) window.clearTimeout(scrollTimeout);
+      // Restart after 180ms of no scroll
+      scrollTimeout = window.setTimeout(() => {
+        rafRef.current = requestAnimationFrame(animateRing);
+        scrollTimeout = null;
+      }, 180);
+    };
+
+    window.addEventListener('scroll', onScrollPause, { passive: true });
 
     const onEnterLink = () => {
       dot?.classList.add('hovering');

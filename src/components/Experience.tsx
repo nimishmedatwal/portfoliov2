@@ -129,10 +129,22 @@ function ExperienceCard({ exp, index }: { exp: typeof experiences[0]; index: num
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setVisible(true); },
-      { threshold: 0.4 }
-    );
+    // Batch intersection callbacks with rAF to avoid layout thrash when many observers fire
+    let rafScheduled = false;
+    const pending: IntersectionObserverEntry[] = [];
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => pending.push(e));
+      if (!rafScheduled) {
+        rafScheduled = true;
+        requestAnimationFrame(() => {
+          const toProcess = pending.splice(0, pending.length);
+          toProcess.forEach(entry => {
+            if (entry.isIntersecting) setVisible(true);
+          });
+          rafScheduled = false;
+        });
+      }
+    }, { threshold: 0.25, rootMargin: '0px 0px -10% 0px' });
     if (ref.current) observer.observe(ref.current);
     return () => observer.disconnect();
   }, []);

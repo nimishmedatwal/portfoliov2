@@ -18,8 +18,20 @@ export default function Navbar({ activeSection }: { activeSection: string }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener('scroll', onScroll);
+    // Throttle scroll updates using requestAnimationFrame and use a passive listener to avoid blocking
+    let ticking = false;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(() => {
+          setScrolled(y > 40);
+          ticking = false;
+        });
+      }
+    };
+    setScrolled(window.scrollY > 40);
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
@@ -38,12 +50,12 @@ export default function Navbar({ activeSection }: { activeSection: string }) {
           backdropFilter: scrolled ? 'blur(20px)' : 'blur(0px)',
           borderBottom: scrolled ? '1px solid rgba(255,255,255,0.06)' : '1px solid transparent',
         }}
-        transition={{ duration: 0.3 }}
+        transition={{ duration: 0.3, ease: 'easeOut' }}
       >
         {/* Logo */}
         <motion.button
           onClick={() => scrollTo('#hero')}
-          className="text-xl font-bold tracking-widest"
+          className="text-xl font-bold tracking-widest active:scale-[0.97] transition-transform duration-160 ease-out"
           style={{ fontFamily: 'Space Grotesk', color: '#f0f0f0' }}
           whileHover={{ color: '#00fff0' }}
           transition={{ duration: 0.2 }}
@@ -60,7 +72,7 @@ export default function Navbar({ activeSection }: { activeSection: string }) {
               <button
                 key={link.href}
                 onClick={() => scrollTo(link.href)}
-                className="relative text-sm tracking-wider uppercase transition-colors duration-200"
+                className="relative text-sm tracking-wider uppercase transition-colors duration-200 group"
                 style={{
                   fontFamily: 'Space Grotesk',
                   color: isActive ? '#00fff0' : 'rgba(240,240,240,0.6)',
@@ -68,11 +80,19 @@ export default function Navbar({ activeSection }: { activeSection: string }) {
                 }}
               >
                 {link.label}
-                {isActive && (
+                {isActive ? (
                   <motion.div
                     layoutId="nav-indicator"
                     className="absolute -bottom-1 left-0 right-0 h-px"
                     style={{ background: '#00fff0', boxShadow: '0 0 6px #00fff0' }}
+                  />
+                ) : (
+                  <motion.div
+                    className="absolute -bottom-1 left-0 h-px"
+                    style={{ background: '#00fff0', boxShadow: '0 0 6px #00fff0' }}
+                    initial={{ width: 0 }}
+                    whileHover={{ width: '100%' }}
+                    transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
                   />
                 )}
               </button>
@@ -83,7 +103,7 @@ export default function Navbar({ activeSection }: { activeSection: string }) {
               const event = new KeyboardEvent('keydown', { key: '`', ctrlKey: true });
               window.dispatchEvent(event);
             }}
-            className="px-4 py-1.5 text-xs tracking-widest uppercase border rounded-sm transition-all duration-200"
+            className="px-4 py-1.5 text-xs tracking-widest uppercase border rounded-sm transition-all duration-200 active:scale-[0.97] ease-out"
             style={{
               fontFamily: 'JetBrains Mono, monospace',
               borderColor: 'rgba(157,0,255,0.4)',
@@ -111,6 +131,7 @@ export default function Navbar({ activeSection }: { activeSection: string }) {
                 y: mobileOpen ? (i === 0 ? 8 : i === 2 ? -8 : 0) : 0,
                 opacity: mobileOpen && i === 1 ? 0 : 1,
               }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
             />
           ))}
         </button>
@@ -125,18 +146,18 @@ export default function Navbar({ activeSection }: { activeSection: string }) {
             initial={{ opacity: 0, x: '100%' }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: '100%' }}
-            transition={{ duration: 0.3, ease: [0.76, 0, 0.24, 1] }}
+            transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
           >
             <div className="flex flex-col items-center gap-8">
               {navLinks.map((link, i) => (
                 <motion.button
                   key={link.href}
                   onClick={() => scrollTo(link.href)}
-                  className="text-3xl font-bold tracking-wider uppercase"
+                  className="text-3xl font-bold tracking-wider uppercase active:scale-[0.97] transition-transform duration-160 ease-out"
                   style={{ fontFamily: 'Space Grotesk', color: '#f0f0f0' }}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.06 }}
+                  transition={{ delay: i * 0.06, duration: 0.3, ease: 'easeOut' }}
                   whileHover={{ color: '#00fff0', x: 10 }}
                 >
                   {link.label}
