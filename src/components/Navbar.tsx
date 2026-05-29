@@ -18,8 +18,20 @@ export default function Navbar({ activeSection }: { activeSection: string }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener('scroll', onScroll);
+    // Throttle scroll updates using requestAnimationFrame and use a passive listener to avoid blocking
+    let ticking = false;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(() => {
+          setScrolled(y > 40);
+          ticking = false;
+        });
+      }
+    };
+    setScrolled(window.scrollY > 40);
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 

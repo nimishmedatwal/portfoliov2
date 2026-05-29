@@ -14,7 +14,9 @@ const sections = [
 
 export default function ScrollProgress({ activeSection }: { activeSection: string }) {
   const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
+  // Soften the spring further to avoid high-frequency updates during scroll
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 30, damping: 18, restDelta: 0.002, restSpeed: 0.002 });
+  const scaleX = smoothProgress;
 
   return (
     <>
