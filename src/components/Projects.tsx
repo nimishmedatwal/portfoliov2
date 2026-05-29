@@ -70,6 +70,7 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
   const cardRef = useRef<HTMLDivElement>(null);
   const [flipped, setFlipped] = useState(false);
   const [rotation, setRotation] = useState({ x: 0, y: 0 });
+  const [hovered, setHovered] = useState(false);
 
   const onMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (flipped) return;
@@ -82,7 +83,10 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
     setRotation({ x: -dy * 8, y: dx * 8 });
   };
 
-  const onMouseLeave = () => setRotation({ x: 0, y: 0 });
+  const onMouseLeave = () => {
+    setRotation({ x: 0, y: 0 });
+    setHovered(false);
+  };
 
   return (
     <motion.div
@@ -91,7 +95,11 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
       initial={{ opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
+      transition={{
+        duration: 0.5,
+        ease: [0.23, 1, 0.32, 1],
+        delay: index * 0.08,
+      }}
     >
       <motion.div
         ref={cardRef}
@@ -105,16 +113,27 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
         }}
         onMouseMove={onMouseMove}
         onMouseLeave={onMouseLeave}
+        onMouseEnter={() => setHovered(true)}
         onClick={() => setFlipped(!flipped)}
         data-hover
+        animate={{
+          scale: hovered && !flipped ? 1.02 : 1,
+        }}
+        transition={{
+          duration: 0.2,
+          ease: [0.23, 1, 0.32, 1],
+        }}
       >
         {/* Front */}
         <div
-          className="absolute inset-0 rounded-sm overflow-hidden"
+          className="absolute inset-0 rounded-sm overflow-hidden transition-all duration-300 ease-out"
           style={{
             backfaceVisibility: 'hidden',
             background: project.gradient,
-            border: `1px solid ${project.accentColor}22`,
+            border: hovered ? `1px solid ${project.accentColor}` : `1px solid ${project.accentColor}22`,
+            boxShadow: hovered
+              ? `0 0 20px ${project.accentColor}30, inset 0 0 20px ${project.accentColor}08`
+              : `0 0 0px transparent`,
             padding: '1.75rem',
           }}
         >
@@ -150,9 +169,7 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
                 {project.subtitle}
               </p>
             </div>
-            <div
-              className="text-right flex-shrink-0 ml-4"
-            >
+            <div className="text-right flex-shrink-0 ml-4">
               <div
                 className="text-2xl font-bold"
                 style={{ color: project.accentColor, fontFamily: 'Space Grotesk', textShadow: `0 0 15px ${project.accentColor}66` }}
@@ -202,19 +219,27 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
 
           {/* Top accent line */}
           <div
-            className="absolute top-0 left-0 right-0 h-px"
-            style={{ background: `linear-gradient(90deg, transparent, ${project.accentColor}, transparent)` }}
+            className="absolute top-0 left-0 right-0 h-px transition-all duration-300"
+            style={{
+              background: hovered
+                ? `linear-gradient(90deg, transparent, ${project.accentColor}, transparent)`
+                : `linear-gradient(90deg, transparent, ${project.accentColor}, transparent)`,
+              boxShadow: hovered ? `0 0 10px ${project.accentColor}` : 'none',
+            }}
           />
         </div>
 
         {/* Back */}
         <div
-          className="absolute inset-0 rounded-sm overflow-hidden flex flex-col justify-between"
+          className="absolute inset-0 rounded-sm overflow-hidden flex flex-col justify-between transition-all duration-300 ease-out"
           style={{
             backfaceVisibility: 'hidden',
             transform: 'rotateY(180deg)',
             background: '#050505',
-            border: `1px solid ${project.accentColor}44`,
+            border: hovered ? `1px solid ${project.accentColor}66` : `1px solid ${project.accentColor}44`,
+            boxShadow: hovered
+              ? `0 0 20px ${project.accentColor}30, inset 0 0 20px ${project.accentColor}08`
+              : `0 0 0px transparent`,
             padding: '1.75rem',
           }}
         >
@@ -260,7 +285,7 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
                 href={project.links.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 py-2 text-center text-sm font-semibold tracking-widest uppercase rounded-sm"
+                className="flex-1 py-2 text-center text-sm font-semibold tracking-widest uppercase rounded-sm active:scale-[0.97] transition-transform duration-160 ease-out"
                 style={{
                   background: `${project.accentColor}15`,
                   border: `1px solid ${project.accentColor}33`,
@@ -290,7 +315,7 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
                 href={project.links.live}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 py-2 text-center text-sm font-semibold tracking-widest uppercase rounded-sm"
+                className="flex-1 py-2 text-center text-sm font-semibold tracking-widest uppercase rounded-sm active:scale-[0.97] transition-transform duration-160 ease-out"
                 style={{
                   background: project.accentColor,
                   color: '#050505',

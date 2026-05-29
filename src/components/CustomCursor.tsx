@@ -20,9 +20,10 @@ export default function CustomCursor() {
       dot.style.top = `${e.clientY}px`;
     };
 
+    // Enhanced spring physics: reduced damping (0.2) for snappier response
     const animateRing = () => {
-      ringPos.current.x += (pos.current.x - ringPos.current.x) * 0.28;
-      ringPos.current.y += (pos.current.y - ringPos.current.y) * 0.28;
+      ringPos.current.x += (pos.current.x - ringPos.current.x) * 0.2;
+      ringPos.current.y += (pos.current.y - ringPos.current.y) * 0.2;
       if (ring) {
         ring.style.left = `${ringPos.current.x}px`;
         ring.style.top = `${ringPos.current.y}px`;

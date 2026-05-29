@@ -19,6 +19,18 @@
   --violet: #9d00ff;
   --white: #f0f0f0;
   --gray: #888888;
+  
+  /* Emil's easing curves - from animations.dev & easings.co */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-in: cubic-bezier(0.42, 0, 1, 1);
+  
+  /* Standard durations (ms) */
+  --duration-fast: 160ms;
+  --duration-normal: 200ms;
+  --duration-slow: 400ms;
+  --duration-intro: 500ms;
 }
 
 * {
@@ -203,3 +215,74 @@ h1, h2, h3, h4, h5, h6 {
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Reduced motion support - accessibility first */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  
+  /* Keep opacity changes for context, but no transform movement */
+  .scroll-indicator {
+    display: none;
+  }
+  
+  #cursor-ring,
+  #cursor-dot {
+    transition: none !important;
+  }
+}
+
+/* Animation utilities */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes blurToSharp {
+  from {
+    filter: blur(8px);
+    opacity: 0;
+  }
+  to {
+    filter: blur(0);
+    opacity: 1;
+  }
+}
+
+@keyframes clipPathReveal {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes scanlinesFlicker {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.15; }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp var(--duration-slow) var(--ease-out) forwards;
+}
+
+.animate-blur-to-sharp {
+  animation: blurToSharp var(--duration-normal) var(--ease-out) forwards;
+}
+
+.animate-clip-reveal {
+  animation: clipPathReveal var(--duration-slow) var(--ease-out) forwards;
+}

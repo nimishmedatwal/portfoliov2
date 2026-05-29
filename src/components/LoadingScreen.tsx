@@ -50,7 +50,7 @@ export default function LoadingScreen({ onComplete }: { onComplete: () => void }
           key="loader"
           className="fixed inset-0 z-[99999] flex flex-col items-center justify-center"
           style={{ background: '#050505' }}
-          exit={{ clipPath: 'inset(0 0 100% 0)', transition: { duration: 0.7, ease: [0.76, 0, 0.24, 1] } }}
+          exit={{ clipPath: 'inset(0 0 100% 0)', transition: { duration: 0.7, ease: [0.23, 1, 0.32, 1] } }}
         >
           {/* Grid background */}
           <div
@@ -109,22 +109,34 @@ export default function LoadingScreen({ onComplete }: { onComplete: () => void }
             </motion.div>
           </div>
 
-          {/* Module text */}
+          {/* Module text with scanline effect */}
           <motion.div
             className="relative z-10 mb-8 text-center"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}
           >
-            <p
-              className="text-sm tracking-widest uppercase"
-              style={{ fontFamily: 'JetBrains Mono, monospace', color: '#00fff0', opacity: 0.7 }}
-            >
-              {modules[moduleIndex]}
-            </p>
+            <div className="relative inline-block">
+              <p
+                className="text-sm tracking-widest uppercase"
+                style={{ fontFamily: 'JetBrains Mono, monospace', color: '#00fff0', opacity: 0.7 }}
+              >
+                {modules[moduleIndex]}
+              </p>
+              {/* Scanline overlay for GPU aesthetic */}
+              <motion.div
+                className="absolute inset-0"
+                style={{
+                  background: 'repeating-linear-gradient(0deg, transparent, transparent 1px, rgba(0,255,240,0.1) 1px, rgba(0,255,240,0.1) 2px)',
+                  pointerEvents: 'none',
+                }}
+                animate={{ opacity: [0, 0.2, 0] }}
+                transition={{ duration: 0.08, repeat: Infinity }}
+              />
+            </div>
           </motion.div>
 
-          {/* Progress bar */}
+          {/* Progress bar with non-linear easing */}
           <motion.div
             className="relative z-10 w-80"
             initial={{ opacity: 0 }}
@@ -144,7 +156,10 @@ export default function LoadingScreen({ onComplete }: { onComplete: () => void }
                   width: `${progress}%`,
                   background: 'linear-gradient(90deg, #9d00ff, #00fff0)',
                   boxShadow: '0 0 10px #00fff0',
-                  transition: 'width 0.03s linear',
+                }}
+                transition={{
+                  duration: 0.1,
+                  ease: 'easeInOut',
                 }}
               />
             </div>

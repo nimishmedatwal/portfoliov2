@@ -107,12 +107,12 @@ export default function Hero() {
           style={{ fontFamily: 'JetBrains Mono, monospace', color: 'rgba(0,255,240,0.6)' }}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
+          transition={{ delay: 0.2, duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
         >
           Hello, World. I&apos;m
         </motion.p>
 
-        {/* Name */}
+        {/* Name with blur-to-sharp + clip-path entrance */}
         <h1 className="text-[clamp(1.6rem,5.5vw,7rem)] font-bold tracking-tight mb-4 leading-none whitespace-nowrap text-center">
           {nameChars.map((char, i) => (
             <motion.span
@@ -124,15 +124,18 @@ export default function Hero() {
               }}
               initial={{
                 opacity: 0,
-                x: (Math.random() - 0.5) * 300,
-                y: (Math.random() - 0.5) * 200,
-                rotate: (Math.random() - 0.5) * 40,
+                filter: 'blur(8px)',
+                clipPath: 'inset(100% 0 0 0)',
               }}
-              animate={{ opacity: 1, x: 0, y: 0, rotate: 0 }}
+              animate={{
+                opacity: 1,
+                filter: 'blur(0px)',
+                clipPath: 'inset(0 0 0 0)',
+              }}
               transition={{
                 delay: 0.3 + i * 0.04,
                 duration: 0.6,
-                ease: [0.215, 0.61, 0.355, 1],
+                ease: [0.23, 1, 0.32, 1],
               }}
             >
               {char === ' ' ? '\u00A0' : char}
@@ -145,7 +148,7 @@ export default function Hero() {
           className="flex items-center justify-center gap-4 mb-6"
           initial={{ opacity: 0, scaleX: 0 }}
           animate={{ opacity: 1, scaleX: 1 }}
-          transition={{ delay: 0.9, duration: 0.6 }}
+          transition={{ delay: 0.9, duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
         >
           <div className="h-px flex-1 max-w-24" style={{ background: 'linear-gradient(to right, transparent, #00fff0)' }} />
           <RoleRotator />
@@ -158,7 +161,7 @@ export default function Hero() {
           style={{ color: 'rgba(240,240,240,0.5)' }}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.1 }}
+          transition={{ delay: 1.1, duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
         >
           Building distributed systems, AI applications, and immersive digital experiences.
         </motion.p>
@@ -168,11 +171,11 @@ export default function Hero() {
           className="flex flex-col sm:flex-row gap-4 items-center justify-center"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.3 }}
+          transition={{ delay: 1.3, duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
         >
           <button
             onClick={() => document.querySelector('#projects')?.scrollIntoView({ behavior: 'smooth' })}
-            className="px-8 py-3 text-sm font-semibold tracking-widest uppercase relative overflow-hidden group"
+            className="px-8 py-3 text-sm font-semibold tracking-widest uppercase relative overflow-hidden group active:scale-[0.97] transition-transform duration-160 ease-out"
             style={{ background: 'linear-gradient(135deg, #00fff0, #9d00ff)', color: '#050505', borderRadius: '2px' }}
             data-hover
           >
@@ -180,7 +183,7 @@ export default function Hero() {
           </button>
           <button
             onClick={() => document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' })}
-            className="px-8 py-3 text-sm font-semibold tracking-widest uppercase border"
+            className="px-8 py-3 text-sm font-semibold tracking-widest uppercase border active:scale-[0.97] transition-transform duration-160 ease-out"
             style={{ borderColor: 'rgba(0,255,240,0.3)', color: 'rgba(240,240,240,0.7)', borderRadius: '2px' }}
             data-hover
           >
@@ -192,7 +195,7 @@ export default function Hero() {
               href="https://github.com/nimishmedatwal"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center w-10 h-10 rounded-sm transition-all duration-200 hover:opacity-80"
+              className="flex items-center justify-center w-10 h-10 rounded-sm transition-all duration-200 hover:opacity-80 active:scale-[0.97]"
               style={{ border: '1px solid rgba(240,240,240,0.15)', color: 'rgba(240,240,240,0.5)' }}
               data-hover
             >
@@ -204,7 +207,7 @@ export default function Hero() {
               href="https://www.linkedin.com/in/nimishmedatwal/"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center w-10 h-10 rounded-sm transition-all duration-200 hover:opacity-80"
+              className="flex items-center justify-center w-10 h-10 rounded-sm transition-all duration-200 hover:opacity-80 active:scale-[0.97]"
               style={{ border: '1px solid rgba(0,204,255,0.2)', color: '#00ccff' }}
               data-hover
             >
@@ -214,7 +217,7 @@ export default function Hero() {
             </a>
             <a
               href="mailto:medatwalnimish@gmail.com"
-              className="flex items-center justify-center w-10 h-10 rounded-sm transition-all duration-200 hover:opacity-80"
+              className="flex items-center justify-center w-10 h-10 rounded-sm transition-all duration-200 hover:opacity-80 active:scale-[0.97]"
               style={{ border: '1px solid rgba(0,255,240,0.2)', color: '#00fff0' }}
               data-hover
             >
@@ -231,7 +234,7 @@ export default function Hero() {
           className="flex gap-8 md:gap-16 justify-center mt-10 md:mt-16 pb-16 md:pb-24"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 1.5 }}
+          transition={{ delay: 1.5, duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
         >
           {[
             { value: '1+', label: 'Years Exp.' },
@@ -255,7 +258,7 @@ export default function Hero() {
 
       {/* Scroll indicator */}
       <motion.div
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 scroll-indicator"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 2 }}
